@@ -1,0 +1,19 @@
+this is a text file that is meant to display validation error code and messages that you should customize or set in your i18ln library or handling of validation errors
+Obviously your front end widgets should be able to avoid most if not all input errors through input control
+
+String type
+
+validation-maxLength  : Value exceeds maxLength ${maxLength} for fieldName ${fieldName}
+validation-notInOption : Value {value} for field ${fieldName} is not part of the list of valid values ${fieldName}
+validation-invalidValueType : Value ${value} type is invalid for fieldName ${fieldName}
+
+Numeric Type
+validation-exceedsMax : Value ${value} exceeds the maximum limit ${max} for fieldName ${fieldName}
+validation-belowMin : Value ${value} is below the minimum limit ${min}
+
+Numeric Range 
+validation-invalidMin: Min value not within schema min max value range for fieldName ${fieldName}
+validation-invalidMax: Max value not within schema min max value range for fieldName ${fieldName}
+
+array 
+validation-duplicateItems: value has duplicates for fieldName ${fieldName}

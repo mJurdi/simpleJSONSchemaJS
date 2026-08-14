@@ -1,0 +1,39 @@
+{
+  "extends": "steve",
+  "readACL":"group:stevenson",
+  "writeACL":"group:stevenson",
+  "fields": {
+    "hobbies": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "string",
+        "enum": [
+          "Girlfriend's Coronation Street",
+          "Shitty Turkish Soap Operas",
+          "Facebook slop Brain Melting",
+          "Messing with peoples' lives",
+          "Enjoying Stolen Water Quota from Girlfriend",
+          "Doing girlfriend's dirty work via organized crime and terrorist groups"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "soylentGreenAlloc": {
+      "type": "array",
+      "items": {
+        "type": "numeric",
+        "enum": [
+          400,500
+        ]
+      },
+      "uniqueItems": true,
+      "required": true
+    }
+  }
+}
+
+
+
+
+
