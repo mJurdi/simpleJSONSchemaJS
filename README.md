@@ -37,7 +37,7 @@ The purpose of a schematics schema
 * Full support for schema inheritance from day 1
 * Enforcing read and write acls for authorization on sections and on the whole schema
 
-It does so mainly with a JSON schema but you could also parse the schema from a different format if the parsing will eventually match the json schema format .
+It does so mainly with a JSON schema but you could also parse the schema from a different format if the parsing will eventually match the json schema structure .
 
 Benefits of the Schematics library 
 * No AI Slop, No AIs were used or harmed or communities drained of their drinking water during the making of this library, it is all hand crafted
