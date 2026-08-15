@@ -67,7 +67,7 @@ JavaScript will be built with npm and I'll later add a script to minify it for b
 ## Default Schema File Structure 
 Schemas will be loaded from under the Base Path with their unique Schema Name. Schematics will not look for Schemas under folders under the base Path     
 basePath/
-├── <schemaName>.json               
+├── schemaName.json               
 
 it's unrecommended to use too many folders before reaching your Schemas to avoid latency if you choose to use an NFS server to host your schemas
 This can be changed or overriden by using your own SchemaLoader, you could store the schemas in a DB as blobs, details below.
