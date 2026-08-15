@@ -1,6 +1,6 @@
 <a id="readme-top"></a>
 
-#Schematics - Beta pre-release
+# Schematics - Beta pre-release
 
 
 <!-- TABLE OF CONTENTS -->
@@ -12,9 +12,9 @@
     </li>
     <li><a href="#dependencies">Dependencies</a></li>
     <li><a href="#getting-started">Getting Started</a></li>
-    <li><a href="#json-schema-definition">JSON Schema Definition</a>
+    <li><a href="#json-schema-specifications">JSON Schema Specifications</a>
     <li><a href="#usage">Usage</a></li>
-    <li><a href="#customizing/overriding-schematics"> </a></li>
+    <li><a href="#customizing/overriding-schematics">Customizing/Overriding Schematics </a></li>
     <li><a href="#roadmap">Roadmap</a></li>
     <li><a href="#contributing">Contributing</a></li>
     <li><a href="#license">License</a></li>
@@ -52,12 +52,16 @@ Benefits of the Schematics library
 
 ## Dependencies
 ### Java 
+
    Jackson Library only for parsing JSON Schemas if you are using the default SchemaLoader. I will remove that dependency or make it easier to manage before the first release even though Jackson is very widely used and reliable.
+   
 ### Javascript 
+
    No dependencies , NodeJS not yet supported but I'll add support for NodeJS soon and sooner upon request.
 
 <!-- GETTING STARTED -->
 ## Getting Started
+
   This project is still in beta, The first release artifacts will come soon!
 
 Java version can be built with maven with your favorite IDE
@@ -65,6 +69,7 @@ JavaScript will be built with npm and I'll later add a script to minify it for b
 
 
 ## Default Schema File Structure 
+
 Schemas will be loaded from under the Base Path with their unique Schema Name. Schematics will not look for Schemas under folders under the base Path     
 basePath/ 
 ├── schemaName.json               
@@ -101,6 +106,7 @@ The value of extends should be the name of an existing schema under the basepath
 More metadata key value pairs can be added at the top next to fields and sections and extends in the future
 
 ### Type <Object> String Type 
+
 ```json
  {
    "type": "string",
@@ -122,6 +128,7 @@ More metadata key value pairs can be added at the top next to fields and section
 * regex - It should be a valid regular expression passed as a string
 
 ### Type <Object> Numeric Type
+
 !warning this might change before the first release, still needs to be reviewed and tested in how practical/pragmatic, you can blame javascript for this and some voodoo practices with numbers.
 You can always create an integer type double and float types and add them to Schematics if you prefer that details down below 
 
@@ -147,6 +154,7 @@ You can always create an integer type double and float types and add them to Sch
 * enuma - Array of Integer Float Double depending on the value of decimal
 
 ### Type <Object> Numeric Range Type
+
 ```json
 {
   "type":"numericRange"  
@@ -170,6 +178,7 @@ You can always create an integer type double and float types and add them to Sch
 Note the value of this field type would be an object {min:<Integer> or <Float> or <Double> ,max :<Integer> or <Float> or <Double>)
 
 ### Type <Object> Array 
+
 ```json
 {
   "type":"array",  
@@ -191,6 +200,7 @@ Note the value of this field type would be an object {min:<Integer> or <Float> o
 * isUnique - Boolean - if set to true  then all the values in the array should be unique else duplicates would be allowed
 
 ## Example of JSON Schema Definition
+
 Steve.json  
 ```json
 {
@@ -349,7 +359,9 @@ Schema mySchema = await Schematics.addSchema("schemaName") //tis is async on the
 
 ## Customizing/Overriding Schematics 
 ### Using your own SchemaLoader
-
+#### Java
+You just need to create a class that extends SchemaLoader.java and then call schematics.setSchemaLoader(yourSchemaLoader)
+You need to implement how you find the json schema or maybe some other format and parse it into a Map  while keeping in line with the specs above
 
 ### Overriding the Syntax and Validation Behavior for each type 
 So you are not really happy with some or all of the schema syntax, need a feature that is not yet implemented.
@@ -357,12 +369,82 @@ Fret Not, Schematics runs on two types of Visitors, the type Visitors and the gl
 * TypeVisitors generally validate the syntax, visit/validate the data of one specific field type 
 * GlobalVisitors generally provide options that are available on all types and need to have all the passed data to do their validation so for example required is built as a global visitor
 
-#### Overriding a type
+#### Java
 
+Step 1 - Write your ValidationVisitor it must be implement TypeValidationVisitor.java
+
+```java
+public class CustomValidationVisitor implements TypeValidationVisitor {
+
+    
+
+    @Override
+    public void visit(String fieldName, Object value,Map<String,Object> fieldSchemaSyntax) throws ValidationException {
+      //validate the value based on fieldSchemaSyntax 
+    
+    }
+
+    @Override
+    public void validateSyntax(String fieldName, Map<String, Object> fieldSchemaSyntax) throws InvalidSchemaException{
+        
+          //validate Syntax of the field syntax by accessing fieldSchemaSyntax
+
+    }
+
+```
+
+Step 2- Assign it to the type you want to override as follows 
+
+```java
+
+CustomValidationVisitor visitor = new CustomValidationVisitor()
+schematics.setTypeValidationVisitor("string",visitor)
+
+```
+
+#### Javascript 
+Same thing happens in javascript first you build the typeVisitor as follows 
+```javascript
+
+import {TypeValidationVisitor} from './TypeValidationVisitor.js';
+import {InvalidSchemaError} from '../../errors/InvalidSchemaError.js';
+import {InvalidValueError} from '../../errors/InvalidValueError.js';
+import {Syntax} from '../../syntax/KissDyftv4Syntax.js';
+
+export class MyStringVisitor extends TypeValidationVisitor{
+	visit(fieldName, value , schemaFieldDef){
+    //implement value validation based on the schemaFieldDef which the field definition 
+  }
+
+  validateSyntax(fieldName,schemaFieldDef){
+    //implement syntax validation of the schemaFieldDef which is the field definition
+  }
+	
+	
+}
+```
+Then you simply add MyStringVisitor as the type Visitor for type string
+
+```javascript
+MyStringVisitor visitor = new MyStringVisitor()
+schematics.setTypeValidationVisitor("string",visitor)
+
+```
+And Voila now your visitor is handle syntax validation and validation for that type 
 
 ### Adding new Types
+#### Java
+```java
 
+CustomValidationVisitor visitor = new CustomValidationVisitor()
+schematics.setTypeValidationVisitor("myNEwType",visitor)
 
+```
+#### Javascript
+```javascript
+MyVisitor visitor = new MyVisitor()
+schematics.setTypeValidationVisitor("myCustomType",visitor)
+```
 
 <!-- ROADMAP -->
 ## Roadmap 
@@ -370,6 +452,7 @@ Fret Not, Schematics runs on two types of Visitors, the type Visitors and the gl
 Objectives to finish before the first release 
 
 - [ ] More testing to find bugs
+- [ ] move basePath to a configuration file rather than passing it in the constructor
 - [ ] Add Boolean Type
 - [ ] Add Date type
 - [ ] Add Long type
@@ -392,7 +475,7 @@ See the [open issues](https://github.com/othneildrew/Best-README-Template/issues
 
 <!-- CONTRIBUTING -->
 ## Contributing
-Before you even contribute, kindly avoid pushing any AI Slop for review and stick to the simple patterns and principles behind this library.
+Before you even contribute, kindly avoid pushing any AI Slop for review. no AI in this library no exceptions. AI should use this library to reduce error and slop.
 
 Contributions are what make the open source community such an amazing place to learn, inspire, and create. Any contributions you make are **greatly appreciated**.
 
