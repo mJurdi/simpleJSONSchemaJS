@@ -66,7 +66,7 @@ JavaScript will be built with npm and I'll later add a script to minify it for b
 
 ## Default Schema File Structure 
 Schemas will be loaded from under the Base Path with their unique Schema Name. Schematics will not look for Schemas under folders under the base Path     
-basePath/
+basePath/ 
 ├── schemaName.json               
 
 it's unrecommended to use too many folders before reaching your Schemas to avoid latency if you choose to use an NFS server to host your schemas
@@ -191,11 +191,136 @@ Note the value of this field type would be an object {min:<Integer> or <Float> o
 * isUnique - Boolean - if set to true  then all the values in the array should be unique else duplicates would be allowed
 
 ## Example of JSON Schema Definition
-
+Steve.json  
 ```json
+{
+  "readACL": "nobody",
+  "writeACL": "nobody",
+  "sections":{
+    "identity": {
+      "readACL": "group:stevens",
+      "writeACL": "group:stevens",
+      "fields": {
+        "firstName": {
+          "type": "string",
+          "onCreation": true,
+          "maxLength": 100,
+          "locked": true
+        },
+        "lastName": {
+          "type": "string",
+          "onCreation": true,
+          "maxLength": 200
+        },
+        "age": {
+          "type": "numeric",
+          "min": 1,
+          "max": 110
+        },
+        "height": {
+          "type": "numeric",
+          "decimal": "float"
+        },
+        "email": {
+          "type": "string",
+          "regex": "^[\\w-\\.]+@([\\w-]+\\.)+[\\w-]{2,4}$"
+        },
+        "gender": {
+          "type": "array",
+           "items":{
+             "type": "string",
+             "enum": [
+               "M",
+               "F"
+             ]
+           },
+          "maxItems": 2,
+          "uniqueItems": true
+        }
+      }
+    },
+    "usefulness": {
+      "fields": {
+        "occupation": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  },
+  "fields": {
+      "hobbies": {
+        "type": "array",
+        "maxItems": 10,
+        "items": {
+          "type": "string",
+          "enum": [
+            "Weekend Disco",
+            "Shitty Turkish Soap Operas"
+          ]
+        },
+        "uniqueItems": true
+
+      },
+    "soylentGreenAlloc": {
+        "type": "array",
+        "items": {
+          "type": "numeric",
+          "enum": [
+              100,200
+          ]
+      },
+      "uniqueItems": true,
+      "required": true
+    }
+  }
+}
+
 
 ```
+Steven.json 
 
+```json
+{
+  "extends": "steve",
+  "readACL":"group:stevenson",
+  "writeACL":"group:stevenson",
+  "fields": {
+    "hobbies": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "string",
+        "enum": [
+          "Girlfriend's Coronation Street",
+          "Shitty Turkish Soap Operas",
+          "Facebook slop Brain Melting",
+          "Messing with peoples' lives",
+          "Enjoying Stolen Water Quota from Girlfriend",
+          "Doing girlfriend's dirty work via organized crime and terrorist groups"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "soylentGreenAlloc": {
+      "type": "array",
+      "items": {
+        "type": "numeric",
+        "enum": [
+          400,500
+        ]
+      },
+      "uniqueItems": true,
+      "required": true
+    }
+  }
+}
+
+```
 
 <!-- USAGE EXAMPLES -->
 ## Usage
