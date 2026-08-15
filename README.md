@@ -105,7 +105,7 @@ This can be changed or overriden by using your own SchemaLoader, you could store
 The value of extends should be the name of an existing schema under the basepath, Schematics will auto add it when adding the child
 More metadata key value pairs can be added at the top next to fields and sections and extends in the future
 
-### String type  TypeObject
+### String type 
 
 ```json
  {
@@ -127,7 +127,7 @@ More metadata key value pairs can be added at the top next to fields and section
 * enuma - Array of strings of allowed values for this property
 * regex - It should be a valid regular expression passed as a string
 
-### Numeric Type TypeObject
+### Numeric Type 
 
 !warning this might change before the first release, still needs to be reviewed and tested in how practical/pragmatic, you can blame javascript for this and some voodoo practices with numbers.
 You can always create an integer type double and float types and add them to Schematics if you prefer that details down below 
@@ -153,7 +153,7 @@ You can always create an integer type double and float types and add them to Sch
 * max - Integer Float or Double depending on the value of decimal - This determins the max allowed value
 * enuma - Array of Integer Float Double depending on the value of decimal
 
-### Numeric Range type TypeObject
+### Numeric Range type
 
 ```json
 {
@@ -177,7 +177,7 @@ You can always create an integer type double and float types and add them to Sch
 
 Note the value of this field type would be an object {min:<Integer> or <Float> or <Double> ,max :<Integer> or <Float> or <Double>)
 
-### Array Type TypeObject
+### Array Type
 
 ```json
 {
