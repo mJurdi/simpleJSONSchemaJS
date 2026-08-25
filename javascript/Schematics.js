@@ -1,6 +1,7 @@
 import {Syntax} from './syntax/KissDyftv4Syntax.js'
 import {Schema} from "./Schema.js"
 import {SchemaLoader} from "./SchemaLoader.js"
+import {Factory} from "./Factory.js"
 
  class Schemas{ 
 
@@ -70,6 +71,10 @@ import {SchemaLoader} from "./SchemaLoader.js"
 		 Object.assign(mergedSchema.fields,schema.fields)
 		 Object.assign(mergedSchema.sections,schema.sections)
 		 return mergedSchema
+	}
+	
+	setTypeValidationVisitor(type,visitor){
+		Factory.getSchemaValidator().setTypeValidationVisitor(type,visitor)
 	}
 }
 

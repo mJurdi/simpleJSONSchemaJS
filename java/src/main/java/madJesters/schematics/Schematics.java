@@ -1,6 +1,7 @@
 package madJesters.schematics;
 
 import madJesters.schematics.syntax.SyntaxKissDyftv4;
+import madJesters.schematics.validation.type.TypeValidationVisitor;
 
 import java.io.FileNotFoundException;
 import java.util.HashMap;
@@ -31,15 +32,15 @@ public class Schematics {
         Map<String, Object> schemaObj = this.schemaLoader.loadSchema(basePath,name);
         Metadata metadata = Factory.getInstance().getMetadataResolver().resolveMetadata(name, schemaObj);
 
-        Map<String, Map<String,Object>> initialDFields = new HashMap<>();
-        Map<String, Object> initialSections = null;
+        Map<String, Object> parsedDFields = new HashMap<>();
+        Map<String, Object> parsedSections = null;
         if (schemaObj.containsKey(SyntaxKissDyftv4.fields) && schemaObj.get(SyntaxKissDyftv4.fields) instanceof Map)
-            initialDFields = (Map<String, Map<String,Object>>) schemaObj.get(SyntaxKissDyftv4.fields);
+            parsedDFields = (Map<String,Object>)schemaObj.get(SyntaxKissDyftv4.fields);
 
         if (schemaObj.containsKey(SyntaxKissDyftv4.sections) && schemaObj.get(SyntaxKissDyftv4.sections) instanceof Map)
-            initialSections = (Map<String, Object>) schemaObj.get(SyntaxKissDyftv4.sections);
+            parsedSections = (Map<String, Object>) schemaObj.get(SyntaxKissDyftv4.sections);
 
-        if (initialDFields == null && initialSections == null) {
+        if (parsedDFields == null && parsedSections == null) {
             throw new InvalidSchemaException("Schema does not have fields or sections");
         }
 
@@ -51,19 +52,18 @@ public class Schematics {
             if (parent.getDefaultFields() != null) {
                 dFields = new HashMap<>();
                 dFields.putAll(parent.getDefaultFields());
+                if(parsedDFields != null)
+                    dFields.putAll(parsedDFields);
             }
             if (parent.getSections() != null) {
                 sections = new HashMap<>();
                 sections.putAll(parent.getSections());
             }
-        }
-        if (initialSections != null) {
-            if (dFields == null) {
-                dFields = new HashMap<>();
-            }
-            dFields.putAll(initialDFields);
+        }else{
+            dFields = parsedDFields;
         }
 
+        //part that merges parent section with child sections or if no extend then it's just the parsed sections
         if (sections != null) {
             for (String sectionName : sections.keySet()) {
                 if (!(sections.get(sectionName) instanceof Map)) {
@@ -74,17 +74,19 @@ public class Schematics {
                     throw new InvalidSchemaException("Invalid section ".concat(sectionName).concat(" for schema ").concat(name));
                 }
 
-                if (initialSections != null) {
-                    if (initialSections.containsKey(sectionName)) {
-                        Map<String, Object> initialSection = (Map<String, Object>) initialSections.get(sectionName);
-                        if (!initialSection.containsKey(SyntaxKissDyftv4.fields) || !(initialSection.get(SyntaxKissDyftv4.fields) instanceof Map))
+                if (parsedSections != null) {
+                    if (parsedSections.containsKey(sectionName)) {
+                        Map<String, Object> parsedSection = (Map<String, Object>) parsedSections.get(sectionName);
+                        if (!parsedSection.containsKey(SyntaxKissDyftv4.fields) || !(parsedSection.get(SyntaxKissDyftv4.fields) instanceof Map))
                             throw new InvalidSchemaException("Invalid section ".concat(sectionName).concat(" for schema ").concat(name));
-                        Map<String, Object> sectionFields = (Map<String, Object>) initialSection.get(SyntaxKissDyftv4.fields);
+                        Map<String, Object> parsedSectionFields = (Map<String, Object>) parsedSection.get(SyntaxKissDyftv4.fields);
+                        Map<String,Object> parentSectionFields = (Map)section.get(SyntaxKissDyftv4.fields);
+                        parentSectionFields.putAll(parsedSectionFields);
                     }
                 }
             }
-        } else {
-            sections = initialSections;
+        }else{
+            sections = parsedSections;
         }
         schema = new Schema(dFields, sections, metadata);
         schemas.put(schema.getMetadata().getName(), schema);
@@ -99,5 +101,8 @@ public class Schematics {
         this.schemaLoader = schemaLoader;
     }
 
+    public void setTypeValidationVisitor(String type, TypeValidationVisitor visitor){
+        Factory.getInstance().getSchemaValidator().setTypedValidator(type,visitor);
+    }
 
 }
